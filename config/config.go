@@ -13,11 +13,11 @@ type (
 	}
 
 	http struct {
-		Port int `env:"PORT,required"`
+		Port string `env:"PORT,required"`
 	}
 
 	db struct {
-		URL     string `env:"DATABASE_URL,required"`
+		URL string `env:"DATABASE_URL,required"`
 	}
 )
 
