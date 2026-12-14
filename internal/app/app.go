@@ -2,6 +2,7 @@ package app
 
 import (
 	"booking-api/config"
+	"booking-api/internal/controller/api"
 	"booking-api/pkg/httpserver"
 	"booking-api/pkg/logger"
 	"booking-api/pkg/postgres"
@@ -12,9 +13,8 @@ import (
 	"syscall"
 )
 
-func runServer(cfg *config.Config, log logger.Interface) {
-	mux := http.NewServeMux()
-	srv := httpserver.New(mux, httpserver.Port(cfg.Http.Port), httpserver.WithLogger(log))
+func runServer(cfg *config.Config, log logger.Interface, handler http.Handler) {
+	srv := httpserver.New(handler, httpserver.Port(cfg.Http.Port), httpserver.WithLogger(log))
 
 	if err := srv.Start(); err != nil {
 		log.Error("app - runServer - start: ", err)
@@ -46,6 +46,7 @@ func Run(cfg *config.Config) {
 		log.Fatal("app - Run - postgres.New: ", err)
 	}
 	defer pg.Close()
-
-	runServer(cfg, log)
+	
+	handler := api.NewRouter(pg)
+	runServer(cfg, log, handler)
 }
