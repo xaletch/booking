@@ -3,41 +3,43 @@ package app
 import (
 	"booking-api/config"
 	"booking-api/pkg/httpserver"
+	"booking-api/pkg/logger"
 	"booking-api/pkg/postgres"
 	"context"
-	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 )
 
-func runServer(cfg *config.Config) {
+func runServer(cfg *config.Config, log logger.Interface) {
 	mux := http.NewServeMux()
-	srv := httpserver.New(mux, httpserver.Port(cfg.Http.Port))
+	srv := httpserver.New(mux, httpserver.Port(cfg.Http.Port), httpserver.WithLogger(log))
 
 	if err := srv.Start(); err != nil {
-		log.Println("app - runServer - start: ", err)
+		log.Error("app - runServer - start: ", err)
 		return
 	}
-	log.Println("app - runServer - http server listening on", cfg.Http.Port)
+	log.Info("app - runServer - http server listening on %s", cfg.Http.Port)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	select {
 	case <-ctx.Done():
-		log.Println("app - runServer - shutting down")
+		log.Info("app - runServer - shutting down")
 	case err := <-srv.Notify():
-		log.Println("app - runServer - http server: ", err)
+		log.Error("app - runServer - http server: ", err)
 	}
 
 	if err := srv.Shutdown(); err != nil {
-		log.Println("app - runServer - shutdown: ", err)
+		log.Error("app - runServer - shutdown: ", err)
 	}
 }
 
 func Run(cfg *config.Config) {
+	log := logger.New("debug")
+
 	// Postgres
 	pg, err := postgres.New(cfg.Db.URL)
 	if err != nil {
@@ -45,5 +47,5 @@ func Run(cfg *config.Config) {
 	}
 	defer pg.Close()
 
-	runServer(cfg)
+	runServer(cfg, log)
 }

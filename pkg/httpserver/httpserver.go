@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"booking-api/pkg/logger"
 	"context"
 	"errors"
 	"net"
@@ -21,6 +22,8 @@ type Server struct {
 	srv             *http.Server
 	notify          chan error
 	shutdownTimeout time.Duration
+
+	logger logger.Interface
 }
 
 func New(handler http.Handler, opts ...Option) *Server {
@@ -55,6 +58,7 @@ func (s *Server) Start() error {
 			s.notify <- err
 		}
 	}()
+
 	return nil
 }
 

@@ -3,6 +3,7 @@ package main
 import (
 	"booking-api/config"
 	"booking-api/internal/app"
+
 	"log"
 )
 

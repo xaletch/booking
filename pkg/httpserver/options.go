@@ -1,6 +1,9 @@
 package httpserver
 
-import "time"
+import (
+	"booking-api/pkg/logger"
+	"time"
+)
 
 type Option func(*Server)
 
@@ -25,5 +28,11 @@ func WriteTimeout(timeout time.Duration) Option {
 func ShutdownTimeout(timeout time.Duration) Option {
 	return func(s *Server) {
 		s.shutdownTimeout = timeout
+	}
+}
+
+func WithLogger(log logger.Interface) Option {
+	return func(s *Server) {
+		s.logger = log
 	}
 }
