@@ -3,6 +3,7 @@ package app
 import (
 	"booking-api/config"
 	"booking-api/internal/controller/api"
+	"booking-api/internal/repo"
 	"booking-api/pkg/httpserver"
 	"booking-api/pkg/logger"
 	"booking-api/pkg/postgres"
@@ -46,7 +47,8 @@ func Run(cfg *config.Config) {
 		log.Fatal("app - Run - postgres.New: ", err)
 	}
 	defer pg.Close()
-	
-	handler := api.NewRouter(pg)
+
+	br := repo.NewBookingRepo(pg)
+	handler := api.NewRouter(br, log)
 	runServer(cfg, log, handler)
 }
