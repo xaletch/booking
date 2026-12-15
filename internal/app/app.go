@@ -48,7 +48,7 @@ func Run(cfg *config.Config) {
 	}
 	defer pg.Close()
 
-	br := repo.NewBookingRepo(pg)
-	handler := api.NewRouter(br, log)
+	repository := repo.Nev(pg, log)
+	handler := api.NewRouter(repository, log)
 	runServer(cfg, log, handler)
 }

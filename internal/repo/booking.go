@@ -9,15 +9,15 @@ import (
 )
 
 type BookingRepo struct {
-	pg *pgxpool.Pool
+	pg     *pgxpool.Pool
 }
 
 func NewBookingRepo(pg *pgxpool.Pool) *BookingRepo {
 	return &BookingRepo{pg: pg}
 }
 
-func (r *BookingRepo) GetAll(ctx context.Context) ([]entity.Booking, error) {
-	rows, err := r.pg.Query(ctx, `SELECT id, title, starts_at FROM bookings ORDER BY starts_at`)
+func (br *BookingRepo) GetAll(ctx context.Context) ([]entity.Booking, error) {
+	rows, err := br.pg.Query(ctx, `SELECT id, title, starts_at FROM bookings ORDER BY starts_at`)
 	if err != nil {
 		return nil, fmt.Errorf("BookingRepo – GetAll - Query %w", err)
 	}

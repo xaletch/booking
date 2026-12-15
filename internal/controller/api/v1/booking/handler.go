@@ -12,12 +12,12 @@ type Handler struct {
 	logger logger.Interface
 }
 
-func NewHandler(r *repo.BookingRepo, log logger.Interface) *Handler {
-	return &Handler{repo: r, logger: log}
+func NewHandler(br *repo.BookingRepo, log logger.Interface) *Handler {
+	return &Handler{repo: br, logger: log}
 }
 
-func (h *Handler) GetBookings(w http.ResponseWriter, r *http.Request) {
-	bookings, err := h.repo.GetAll(r.Context())
+func (h *Handler) GetBookings(w http.ResponseWriter, req *http.Request) {
+	bookings, err := h.repo.GetAll(req.Context())
 	if err != nil {
 		h.logger.Error("GetBookings - GetAll: %w", err)
 		http.Error(w, "Internal error", http.StatusInternalServerError)
